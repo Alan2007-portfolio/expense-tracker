@@ -3,11 +3,9 @@ const router = express.Router();
 const Transaction = require("../models/Transaction");
 const auth = require("../middleware/auth");
 
-// ADD transaction (protected)
+// ADD
 router.post("/add", auth, async (req, res) => {
   const { text, amount } = req.body;
-
-  console.log(req.user); 
 
   const transaction = new Transaction({
     userId: req.user.id,
@@ -16,17 +14,22 @@ router.post("/add", auth, async (req, res) => {
   });
 
   await transaction.save();
-
   res.json(transaction);
 });
 
-// GET only user's transactions
+// GET
 router.get("/", auth, async (req, res) => {
   const transactions = await Transaction.find({
     userId: req.user.id
   });
 
   res.json(transactions);
+});
+
+// DELETE
+router.delete("/:id", auth, async (req, res) => {
+  await Transaction.findByIdAndDelete(req.params.id);
+  res.json("Deleted");
 });
 
 module.exports = router;
