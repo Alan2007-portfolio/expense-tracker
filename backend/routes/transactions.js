@@ -7,6 +7,8 @@ const auth = require("../middleware/auth");
 router.post("/add", auth, async (req, res) => {
   const { text, amount } = req.body;
 
+  console.log(req.user); 
+
   const transaction = new Transaction({
     userId: req.user.id,
     text,
