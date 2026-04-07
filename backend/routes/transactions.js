@@ -3,7 +3,7 @@ const router = express.Router();
 const Transaction = require("../models/Transaction");
 const auth = require("../middleware/auth");
 
-// ADD (protected)
+// ADD transaction (protected)
 router.post("/add", auth, async (req, res) => {
   const { text, amount } = req.body;
 
@@ -18,7 +18,7 @@ router.post("/add", auth, async (req, res) => {
   res.json(transaction);
 });
 
-// GET (only user's data)
+// GET only user's transactions
 router.get("/", auth, async (req, res) => {
   const transactions = await Transaction.find({
     userId: req.user.id
