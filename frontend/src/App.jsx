@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import "./index.css";
 
 function App() {
   const [token, setToken] = useState("");
@@ -12,7 +13,7 @@ function App() {
 
   const [transactions, setTransactions] = useState([]);
 
-  // 🔐 LOGIN
+  // LOGIN
   const login = async () => {
     try {
       const res = await axios.post("http://localhost:5000/api/auth/login", {
@@ -28,7 +29,7 @@ function App() {
     }
   };
 
-  // 💰 ADD TRANSACTION
+  // ADD TRANSACTION
   const addTransaction = async () => {
     try {
       await axios.post(
@@ -48,7 +49,7 @@ function App() {
     }
   };
 
-  // 📊 GET TRANSACTIONS
+  // GET TRANSACTIONS
   const getTransactions = async () => {
     try {
       const res = await axios.get(
@@ -68,47 +69,61 @@ function App() {
   };
 
   return (
-    <div>
-      <h1>Expense Tracker</h1>
+    <div className="container">
+      <h1>💰 Expense Tracker</h1>
 
-      {/* 🔐 LOGIN */}
-      <h2>Login</h2>
-      <input
-        placeholder="Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        placeholder="Password"
-        type="password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <button onClick={login}>Login</button>
+      {/* LOGIN */}
+      <div className="card">
+        <h2>Login</h2>
+        <input
+          className="input"
+          placeholder="Email"
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          className="input"
+          type="password"
+          placeholder="Password"
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button className="btn" onClick={login}>Login</button>
+      </div>
 
-      <p>Token: {token}</p>
+      {/* ADD EXPENSE */}
+      <div className="card">
+        <h2>Add Expense</h2>
+        <input
+          className="input"
+          placeholder="Description"
+          onChange={(e) => setText(e.target.value)}
+        />
+        <input
+          className="input"
+          placeholder="Amount"
+          onChange={(e) => setAmount(e.target.value)}
+        />
+        <button className="btn add" onClick={addTransaction}>Add</button>
+      </div>
 
-      {/* 💰 ADD EXPENSE */}
-      <h2>Add Expense</h2>
-      <input
-        placeholder="Text"
-        onChange={(e) => setText(e.target.value)}
-      />
-      <input
-        placeholder="Amount"
-        onChange={(e) => setAmount(e.target.value)}
-      />
-      <button onClick={addTransaction}>Add</button>
+      {/* TRANSACTIONS */}
+      <div className="card">
+        <h2>Transactions</h2>
+        <button className="btn load" onClick={getTransactions}>
+          Load Transactions
+        </button>
 
-      {/* 📊 LOAD + DISPLAY */}
-      <h2>Transactions</h2>
-      <button onClick={getTransactions}>Load Transactions</button>
-
-      <ul>
-        {transactions.map((t) => (
-          <li key={t._id}>
-            {t.text} : {t.amount}
-          </li>
-        ))}
-      </ul>
+        <ul className="list">
+          {transactions.map((t) => (
+            <li
+              key={t._id}
+              className={t.amount < 0 ? "expense" : "income"}
+            >
+              <span>{t.text}</span>
+              <span>${t.amount}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
