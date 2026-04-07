@@ -12,24 +12,42 @@ function App() {
   const [amount, setAmount] = useState("");
 
   const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  // AUTO LOGIN (load token)
+  // AUTO LOGIN
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
     if (savedToken) {
       setToken(savedToken);
+      getTransactions(savedToken);
     }
   }, []);
 
   // LOGIN
   const login = async () => {
-    const res = await axios.post("http://localhost:5000/api/auth/login", {
+    try {
+      const res = await axios.post("http://localhost:5000/api/auth/login", {
+        email,
+        password
+      });
+
+      setToken(res.data.token);
+      localStorage.setItem("token", res.data.token);
+
+      // FORCE LOAD DATA
+      getTransactions(res.data.token);
+    } catch (err) {
+      alert("Login failed");
+    }
+  };
+
+  // REGISTER
+  const register = async () => {
+    await axios.post("http://localhost:5000/api/auth/register", {
       email,
       password
     });
-
-    setToken(res.data.token);
-    localStorage.setItem("token", res.data.token);
+    alert("Account created!");
   };
 
   // LOGOUT
@@ -37,15 +55,6 @@ function App() {
     setToken("");
     localStorage.removeItem("token");
     setTransactions([]);
-  };
-
-  // SIGN UP
-  const register = async () => {
-    await axios.post("http://localhost:5000/api/auth/register", {
-      email,
-      password
-    });
-    alert("Account created!");
   };
 
   // ADD
@@ -57,39 +66,59 @@ function App() {
         headers: { Authorization: `Bearer ${token}` }
       }
     );
-    getTransactions();
+
+    getTransactions(token);
   };
 
   // GET
-  const getTransactions = async () => {
+  const getTransactions = async (customToken) => {
+    setLoading(true);
+
     const res = await axios.get(
       "http://localhost:5000/api/transactions",
       {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: {
+          Authorization: `Bearer ${customToken || token}`
+        }
       }
     );
+
     setTransactions(res.data);
+    setLoading(false);
   };
 
   // DELETE
   const deleteTransaction = async (id) => {
-    await axios.delete(
-      `http://localhost:5000/api/transactions/${id}`,
-      {
-        headers: { Authorization: `Bearer ${token}` }
-      }
-    );
-    getTransactions();
+    try {
+      await axios.delete(
+        `http://localhost:5000/api/transactions/${id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+
+      // instant UI update
+      setTransactions(transactions.filter(t => t._id !== id));
+    } catch (err) {
+      alert("Delete failed");
+    }
   };
 
-  // BALANCE
+  // CALCULATIONS
   const balance = transactions.reduce((acc, t) => acc + Number(t.amount), 0);
+
+  const income = transactions
+    .filter(t => t.amount > 0)
+    .reduce((acc, t) => acc + Number(t.amount), 0);
+
+  const expense = transactions
+    .filter(t => t.amount < 0)
+    .reduce((acc, t) => acc + Number(t.amount), 0);
 
   return (
     <div className="container">
       <h1>💰 Expense Tracker</h1>
 
-      {/* SHOW LOGIN IF NOT LOGGED IN */}
       {!token ? (
         <div className="card">
           <h2>Account</h2>
@@ -102,17 +131,16 @@ function App() {
         </div>
       ) : (
         <>
-          {/* LOGOUT */}
           <div className="card">
             <button className="btn logout" onClick={logout}>Logout</button>
           </div>
 
-          {/* BALANCE */}
           <div className="card">
             <h2>Balance: ${balance}</h2>
+            <p>Income: ${income}</p>
+            <p>Expense: ${expense}</p>
           </div>
 
-          {/* ADD */}
           <div className="card">
             <h2>Add Expense</h2>
 
@@ -122,11 +150,11 @@ function App() {
             <button className="btn add" onClick={addTransaction}>Add</button>
           </div>
 
-          {/* LIST */}
           <div className="card">
             <h2>Transactions</h2>
 
-            <button className="btn load" onClick={getTransactions}>Load</button>
+            {loading && <p>Loading...</p>}
+            {transactions.length === 0 && <p>No transactions yet</p>}
 
             <ul className="list">
               {transactions.map(t => (

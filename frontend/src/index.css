@@ -1,8 +1,7 @@
 body {
   font-family: Arial, sans-serif;
-  background: #f4f6f8;
+  background: #f5f7fa;
   margin: 0;
-  padding: 0;
 }
 
 .container {
@@ -13,23 +12,24 @@ body {
 
 h1 {
   text-align: center;
-  color: #333;
+  color: rgb(25, 1, 1);
 }
 
 .card {
-  background: white;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
   padding: 20px;
   margin-bottom: 20px;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
 }
 
 .input {
   width: 100%;
   padding: 10px;
   margin: 8px 0;
-  border: 1px solid #ddd;
   border-radius: 5px;
+  border: 1px solid #ddd;
 }
 
 .btn {
@@ -41,24 +41,28 @@ h1 {
   background: #4CAF50;
   color: white;
   cursor: pointer;
+  transition: transform 0.2s;
 }
 
 .btn:hover {
-  opacity: 0.9;
+  transform: scale(1.05);
+}
+
+.secondary {
+  background: #ff9800;
+}
+
+.logout {
+  background: #f44336;
 }
 
 .add {
   background: #2196F3;
 }
 
-.load {
-  background: #555;
-}
-
 .list {
   list-style: none;
   padding: 0;
-  margin-top: 15px;
 }
 
 .list li {
@@ -78,9 +82,6 @@ h1 {
   background: #ffebee;
   color: red;
 }
-.secondary {
-  background: #ff9800;
-}
 
 .delete {
   background: red;
@@ -89,7 +90,4 @@ h1 {
   padding: 5px;
   cursor: pointer;
   border-radius: 5px;
-}
-.logout {
-  background: #f44336;
 }
