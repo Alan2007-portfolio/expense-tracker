@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import "./index.css";
 
+const BASE_URL = "https://expense-tracker-backend-fguq.onrender.com";
+
 function App() {
   const [token, setToken] = useState("");
 
@@ -14,7 +16,6 @@ function App() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // AUTO LOGIN
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
     if (savedToken) {
@@ -26,15 +27,13 @@ function App() {
   // LOGIN
   const login = async () => {
     try {
-      const res = await axios.post("https://expense-tracker-backend-fguq.onrender.com", {
+      const res = await axios.post(`${BASE_URL}/api/auth/login`, {
         email,
         password
       });
 
       setToken(res.data.token);
       localStorage.setItem("token", res.data.token);
-
-      // FORCE LOAD DATA
       getTransactions(res.data.token);
     } catch (err) {
       alert("Login failed");
@@ -43,11 +42,15 @@ function App() {
 
   // REGISTER
   const register = async () => {
-    await axios.post("http://localhost:5000/api/auth/register", {
-      email,
-      password
-    });
-    alert("Account created!");
+    try {
+      await axios.post(`${BASE_URL}/api/auth/register`, {
+        email,
+        password
+      });
+      alert("Account created!");
+    } catch {
+      alert("Register failed");
+    }
   };
 
   // LOGOUT
@@ -60,7 +63,7 @@ function App() {
   // ADD
   const addTransaction = async () => {
     await axios.post(
-      "http://localhost:5000/api/transactions/add",
+      `${BASE_URL}/api/transactions/add`,
       { text, amount },
       {
         headers: { Authorization: `Bearer ${token}` }
@@ -74,14 +77,11 @@ function App() {
   const getTransactions = async (customToken) => {
     setLoading(true);
 
-    const res = await axios.get(
-      "http://localhost:5000/api/transactions",
-      {
-        headers: {
-          Authorization: `Bearer ${customToken || token}`
-        }
+    const res = await axios.get(`${BASE_URL}/api/transactions`, {
+      headers: {
+        Authorization: `Bearer ${customToken || token}`
       }
-    );
+    });
 
     setTransactions(res.data);
     setLoading(false);
@@ -91,20 +91,18 @@ function App() {
   const deleteTransaction = async (id) => {
     try {
       await axios.delete(
-        `http://localhost:5000/api/transactions/${id}`,
+        `${BASE_URL}/api/transactions/${id}`,
         {
           headers: { Authorization: `Bearer ${token}` }
         }
       );
 
-      // instant UI update
       setTransactions(transactions.filter(t => t._id !== id));
-    } catch (err) {
+    } catch {
       alert("Delete failed");
     }
   };
 
-  // CALCULATIONS
   const balance = transactions.reduce((acc, t) => acc + Number(t.amount), 0);
 
   const income = transactions
