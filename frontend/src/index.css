@@ -78,3 +78,18 @@ h1 {
   background: #ffebee;
   color: red;
 }
+.secondary {
+  background: #ff9800;
+}
+
+.delete {
+  background: red;
+  color: white;
+  border: none;
+  padding: 5px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+.logout {
+  background: #f44336;
+}
