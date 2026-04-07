@@ -1,21 +1,30 @@
 const express = require("express");
 const router = express.Router();
 const Transaction = require("../models/Transaction");
+const auth = require("../middleware/auth");
 
-router.get("/", async (req, res) => {
-  const data = await Transaction.find();
-  res.json(data);
+// ADD (protected)
+router.post("/add", auth, async (req, res) => {
+  const { text, amount } = req.body;
+
+  const transaction = new Transaction({
+    userId: req.user.id,
+    text,
+    amount
+  });
+
+  await transaction.save();
+
+  res.json(transaction);
 });
 
-router.post("/", async (req, res) => {
-  const newTransaction = new Transaction(req.body);
-  await newTransaction.save();
-  res.json(newTransaction);
-});
+// GET (only user's data)
+router.get("/", auth, async (req, res) => {
+  const transactions = await Transaction.find({
+    userId: req.user.id
+  });
 
-router.delete("/:id", async (req, res) => {
-  await Transaction.findByIdAndDelete(req.params.id);
-  res.json({ msg: "Deleted" });
+  res.json(transactions);
 });
 
 module.exports = router;
