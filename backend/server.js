@@ -5,13 +5,12 @@ require("dotenv").config();
 
 const app = express();
 
-
+//  CORS 
 app.use(cors({
-  origin: "https://expense-tracker-blush-rho-44.vercel.app",
-  credentials: true
+  origin: "*",
+  methods: ["GET", "POST", "PUT", "DELETE"],
 }));
 
-// Middleware
 app.use(express.json());
 
 // Routes
@@ -21,12 +20,12 @@ const transactionRoutes = require("./routes/transactions");
 app.use("/api/auth", authRoutes);
 app.use("/api/transactions", transactionRoutes);
 
-// MongoDB Connection
+// MongoDB
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB connected"))
   .catch(err => console.log(err));
 
-// Test route
+// Test
 app.get("/", (req, res) => {
   res.send("API Running...");
 });

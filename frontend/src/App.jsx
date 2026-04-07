@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import "./index.css";
 
-const BASE_URL = "https://expense-tracker-backend-fguq.onrender.com";
+const API = "https://attractive-stillness-production.up.railway.app/api";
 
 function App() {
   const [token, setToken] = useState("");
@@ -16,6 +16,7 @@ function App() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  // AUTO LOGIN
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
     if (savedToken) {
@@ -27,13 +28,14 @@ function App() {
   // LOGIN
   const login = async () => {
     try {
-      const res = await axios.post(`${BASE_URL}/api/auth/login`, {
+      const res = await axios.post(`${API}/auth/login`, {
         email,
         password
       });
 
       setToken(res.data.token);
       localStorage.setItem("token", res.data.token);
+
       getTransactions(res.data.token);
     } catch (err) {
       alert("Login failed");
@@ -43,13 +45,13 @@ function App() {
   // REGISTER
   const register = async () => {
     try {
-      await axios.post(`${BASE_URL}/api/auth/register`, {
+      await axios.post(`${API}/auth/register`, {
         email,
         password
       });
       alert("Account created!");
     } catch {
-      alert("Register failed");
+      alert("Signup failed");
     }
   };
 
@@ -63,7 +65,7 @@ function App() {
   // ADD
   const addTransaction = async () => {
     await axios.post(
-      `${BASE_URL}/api/transactions/add`,
+      `${API}/transactions/add`,
       { text, amount },
       {
         headers: { Authorization: `Bearer ${token}` }
@@ -77,7 +79,7 @@ function App() {
   const getTransactions = async (customToken) => {
     setLoading(true);
 
-    const res = await axios.get(`${BASE_URL}/api/transactions`, {
+    const res = await axios.get(`${API}/transactions`, {
       headers: {
         Authorization: `Bearer ${customToken || token}`
       }
@@ -90,12 +92,9 @@ function App() {
   // DELETE
   const deleteTransaction = async (id) => {
     try {
-      await axios.delete(
-        `${BASE_URL}/api/transactions/${id}`,
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
+      await axios.delete(`${API}/transactions/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
 
       setTransactions(transactions.filter(t => t._id !== id));
     } catch {
@@ -104,14 +103,8 @@ function App() {
   };
 
   const balance = transactions.reduce((acc, t) => acc + Number(t.amount), 0);
-
-  const income = transactions
-    .filter(t => t.amount > 0)
-    .reduce((acc, t) => acc + Number(t.amount), 0);
-
-  const expense = transactions
-    .filter(t => t.amount < 0)
-    .reduce((acc, t) => acc + Number(t.amount), 0);
+  const income = transactions.filter(t => t.amount > 0).reduce((acc, t) => acc + Number(t.amount), 0);
+  const expense = transactions.filter(t => t.amount < 0).reduce((acc, t) => acc + Number(t.amount), 0);
 
   return (
     <div className="container">
@@ -140,7 +133,7 @@ function App() {
           </div>
 
           <div className="card">
-            <h2>Add Expense</h2>
+            <h2>Add Transaction</h2>
 
             <input className="input" placeholder="Description" onChange={e => setText(e.target.value)} />
             <input className="input" placeholder="Amount" onChange={e => setAmount(e.target.value)} />
